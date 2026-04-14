@@ -48,6 +48,8 @@ outputs/*
 # ML Models (downloaded at runtime)
 *.pt
 *.bin
+models/vosk-model-ar-mgb2-0.4/
+models/vosk-ar.zip
 
 # Logs
 *.log
