@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZATCA - كشف الخطاب المسيء</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* ZATCA Dark Theme Colors - Cyan/Teal Shield Theme */
+            --zatca-primary: #00B4D8;
+            --zatca-primary-dark: #0077B6;
+            --zatca-primary-light: #00D9A5;
+            --zatca-gold: #00D9A5;
+            --zatca-gold-light: #48E5B5;
+            
+            --bg-primary: #0A0E14;
+            --bg-secondary: #111820;
+            --bg-card: #161D27;
+            --bg-elevated: #1C2530;
+            --bg-input: #0D1117;
+            
+            --text-primary: #FFFFFF;
+            --text-secondary: #8B949E;
+            --text-muted: #6E7681;
+            
+            --border-color: #21262D;
+            --border-light: #30363D;
+            
+            --danger: #F85149;
+            --danger-bg: rgba(248, 81, 73, 0.1);
+            --warning: #D29922;
+            --warning-bg: rgba(210, 153, 34, 0.1);
+            --success: #3FB950;
+            --success-bg: rgba(63, 185, 80, 0.1);
+            
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 40px rgba(0, 180, 216, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Background Logo Watermark */
+        .bg-logo {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vmin;
+            height: 96vmin;
+            z-index: 0;
+            opacity: 0.12;
+            pointer-events: none;
+            animation: floatLogo 20s ease-in-out infinite;
+        }
+        
+        .bg-logo svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .bg-logo .shield-glow {
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes floatLogo {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -52%) scale(1.02); }
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { 
+                opacity: 0.6;
+                stroke-width: 8;
+            }
+            50% { 
+                opacity: 1;
+                stroke-width: 10;
+            }
+        }
+        
+        /* Gradient Orb */
+        .gradient-orb {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .orb-1 {
+            top: -200px;
+            right: -200px;
+            background: var(--zatca-primary);
+        }
+        
+        .orb-2 {
+            bottom: -300px;
+            left: -200px;
+            background: var(--zatca-gold);
+            opacity: 0.1;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 40px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .logo {
+            width: 55px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 10px rgba(0, 180, 216, 0.3));
+        }
+        
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00D9A5, #00B4D8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .brand-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, #00D9A5 50%, #00B4D8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--border-light);
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--bg-input);
+        }
+        
+        .upload-zone:hover,
+        .upload-zone.drag-over {
+            border-color: var(--zatca-primary);
+            background: rgba(0, 166, 81, 0.05);
+        }
+        
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D9A5, #00B4D8, #0077B6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+        }
+        
+        .upload-icon svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .upload-hint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .upload-formats {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .format-badge {
+            background: var(--bg-elevated);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        /* Progress Section */
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .progress-section.active {
+            display: block;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .progress-title {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .progress-percentage {
+            font-size: 0.9rem;
+            color: var(--zatca-primary);
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0077B6, #00B4D8, #00D9A5);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .progress-message {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        /* Results Section */
+        .results-section {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .results-section.active {
+            display: block;
+        }
+        
+        .results-header {
+            background: var(--bg-elevated);
+            padding: 24px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .results-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .results-title svg {
+            color: var(--zatca-primary);
+        }
+        
+        .results-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--zatca-primary);
+        }
+        
+        .stat-value.danger {
+            color: var(--danger);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .results-body {
+            padding: 24px 30px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        /* Custom Scrollbar */
+        .results-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .results-body::-webkit-scrollbar-track {
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+        
+        .results-body::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 4px;
+        }
+        
+        .results-body::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+        
+        /* Segment Card */
+        .segment-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+        
+        .segment-card:hover {
+            border-color: var(--border-light);
+            transform: translateX(-4px);
+        }
+        
+        .segment-card.offensive {
+            border-right: 4px solid var(--danger);
+            background: var(--danger-bg);
+        }
+        
+        .segment-card.clean {
+            border-right: 4px solid var(--success);
+        }
+        
+        .segment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .segment-time {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--bg-elevated);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .segment-time svg {
+            width: 14px;
+            height: 14px;
+            color: var(--zatca-gold);
+        }
+        
+        .segment-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-offensive {
+            background: linear-gradient(135deg, #F85149, #da3633);
+            color: white;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+        }
+        
+        .badge-clean {
+            background: linear-gradient(135deg, #3FB950, #2ea043);
+            color: white;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+        }
+        
+        .segment-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+        }
+        
+        .segment-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .confidence-meter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .confidence-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .confidence-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .confidence-fill.high {
+            background: var(--danger);
+        }
+        
+        .confidence-fill.medium {
+            background: var(--warning);
+        }
+        
+        .confidence-fill.low {
+            background: var(--success);
+        }
+        
+        .confidence-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 45px;
+        }
+        
+        .toxic-words {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .toxic-word {
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(248, 81, 73, 0.3);
+        }
+        
+        .highlight-toxic {
+            background: var(--danger);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        
+        .toxic-words-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .toxic-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .no-results svg {
+            width: 80px;
+            height: 80px;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .no-results h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: var(--zatca-primary);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .processing .upload-icon {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .segment-card {
+            animation: slideIn 0.3s ease forwards;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .upload-section {
+                padding: 24px;
+            }
+            
+            .upload-zone {
+                padding: 40px 20px;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .results-stats {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .segment-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav style="background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 0 2rem; position: sticky; top: 0; z-index: 100;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px;">
+            <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-primary); font-weight: 600;">
+                <span style="font-size: 1.5rem;">🎬</span>
+                <span>AI Video Intelligence</span>
+            </a>
+            <div style="display: flex; gap: 8px;">
+                <a href="/" style="padding: 8px 16px; background: var(--zatca-primary); color: white; text-decoration: none; border-radius: 8px; font-size: 0.9rem;">🏠 الرئيسية</a>
+                <a href="/toxic/" style="padding: 8px 16px; color: var(--text-secondary); text-decoration: none; border-radius: 8px; font-size: 0.9rem;">🗣️ كشف الشتائم</a>
+                <a href="/smoking/" style="padding: 8px 16px; color: var(--text-secondary); text-decoration: none; border-radius: 8px; font-size: 0.9rem;">🚬 كشف التدخين</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Background Logo Watermark -->
+    <div class="bg-logo">
+        <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="bgShieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#00D9A5"/>
+                    <stop offset="50%" style="stop-color:#00B4D8"/>
+                    <stop offset="100%" style="stop-color:#0077B6"/>
+                </linearGradient>
+                <!-- Glow Filter -->
+                <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+            <!-- Shield Shape with Glow -->
+            <path class="shield-glow" d="M100 10 L180 50 L180 130 Q180 200 100 230 Q20 200 20 130 L20 50 Z" fill="none" stroke="url(#bgShieldGradient)" stroke-width="8" filter="url(#glowFilter)"/>
+            <!-- Diagonal Stripes -->
+            <g clip-path="url(#shieldClip)">
+                <clipPath id="shieldClip">
+                    <path d="M100 15 L175 52 L175 128 Q175 195 100 223 Q25 195 25 128 L25 52 Z"/>
+                </clipPath>
+                <line x1="30" y1="30" x2="180" y2="180" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="30" y1="55" x2="180" y2="205" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="30" y1="80" x2="180" y2="230" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="30" y1="105" x2="155" y2="230" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="30" y1="130" x2="130" y2="230" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="30" y1="155" x2="105" y2="230" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="55" y1="30" x2="180" y2="155" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="80" y1="30" x2="180" y2="130" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="105" y1="30" x2="180" y2="105" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+                <line x1="130" y1="30" x2="180" y2="80" stroke="url(#bgShieldGradient)" stroke-width="6"/>
+            </g>
+        </svg>
+    </div>
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">
+                    <!-- ZATCA Shield Logo SVG -->
+                    <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00D9A5"/>
+                                <stop offset="50%" style="stop-color:#00B4D8"/>
+                                <stop offset="100%" style="stop-color:#0077B6"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Shield Outline -->
+                        <path d="M50 5 L90 25 L90 65 Q90 100 50 115 Q10 100 10 65 L10 25 Z" fill="none" stroke="url(#shieldGradient)" stroke-width="3"/>
+                        <!-- Diagonal Stripes -->
+                        <g opacity="0.9">
+                            <line x1="15" y1="25" x2="85" y2="95" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="15" y1="38" x2="75" y2="98" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="15" y1="51" x2="62" y2="98" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="15" y1="64" x2="50" y2="99" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="28" y1="22" x2="88" y2="82" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="41" y1="18" x2="88" y2="65" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="54" y1="14" x2="88" y2="48" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="67" y1="15" x2="88" y2="36" stroke="url(#shieldGradient)" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="brand">
+                    <span class="brand-name">ZATCA</span>
+                    <span class="brand-subtitle">نظام كشف الخطاب المسيء</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <section class="hero-section">
+                <h1 class="hero-title">🎬 منصة تحليل الفيديو الذكية</h1>
+                <p class="hero-description">
+                    ارفع فيديو → نحلله بالذكاء الاصطناعي → نكشف الشتائم والتدخين
+                </p>
+            </section>
+            
+            <section class="upload-section">
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                    </div>
+                    <p class="upload-text">اسحب الفيديو هنا أو انقر للاختيار</p>
+                    <p class="upload-hint">يدعم ملفات الفيديو حتى 500 ميجابايت</p>
+                    <div class="upload-formats">
+                        <span class="format-badge">MP4</span>
+                        <span class="format-badge">AVI</span>
+                        <span class="format-badge">MOV</span>
+                        <span class="format-badge">MKV</span>
+                        <span class="format-badge">WEBM</span>
+                    </div>
+                </div>
+                <input type="file" id="file-input" accept="video/*">
+                
+                <!-- Pipeline Selection -->
+                <div id="pipeline-options" style="margin-top: 24px; display: none;">
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; text-align: center;">اختر أنواع التحليل:</p>
+                    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: var(--bg-elevated); border: 2px solid var(--zatca-primary); border-radius: 12px; cursor: pointer;">
+                            <input type="checkbox" id="toxic-checkbox" checked style="width: 20px; height: 20px; accent-color: var(--zatca-primary);">
+                            <div>
+                                <div style="font-weight: 600;">🗣️ كشف الشتائم العربية</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">تحليل الصوت باستخدام Whisper</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: var(--bg-input); border: 2px solid var(--border-light); border-radius: 12px; cursor: pointer;" id="smoking-label">
+                            <input type="checkbox" id="smoking-checkbox" style="width: 20px; height: 20px; accent-color: var(--zatca-gold);">
+                            <div>
+                                <div style="font-weight: 600;">🚬 كشف التدخين</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">تحليل الفيديو بالرؤية الحاسوبية</div>
+                            </div>
+                        </label>
+                    </div>
+                    <button id="start-analysis-btn" style="display: block; width: 100%; max-width: 400px; margin: 24px auto 0; padding: 16px 32px; background: linear-gradient(135deg, #00D9A5, #00B4D8); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; font-family: inherit;">
+                        🚀 بدء التحليل
+                    </button>
+                </div>
+                
+                <div class="progress-section" id="progress-section">
+                    <div class="progress-header">
+                        <span class="progress-title">جاري التحليل...</span>
+                        <span class="progress-percentage" id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="progress-message" id="progress-message">جاري تحميل النماذج...</p>
+                </div>
+            </section>
+            
+            <section class="results-section" id="results-section">
+                <div class="results-header">
+                    <h2 class="results-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        نتائج التحليل
+                    </h2>
+                    <div class="results-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-segments">0</div>
+                            <div class="stat-label">إجمالي المقاطع</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value danger" id="offensive-count">0</div>
+                            <div class="stat-label">محتوى مسيء</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="results-body" id="results-body">
+                    <!-- Results will be inserted here -->
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>نظام كشف الخطاب المسيء | يستخدم نماذج <a href="https://huggingface.co/CAMeL-Lab" target="_blank">CAMeL-Lab</a> للمعالجة اللغوية العربية</p>
+            <p style="margin-top: 8px; font-size: 0.75rem;">Powered by Whisper & Transformers</p>
+        </footer>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('file-input');
+        const progressSection = document.getElementById('progress-section');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressMessage = document.getElementById('progress-message');
+        const resultsSection = document.getElementById('results-section');
+        const resultsBody = document.getElementById('results-body');
+        const totalSegments = document.getElementById('total-segments');
+        const offensiveCount = document.getElementById('offensive-count');
+        
+        // Drag & Drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) showPipelineOptions(e.target.files[0]);
+        });
+        
+        // Pipeline options elements
+        const pipelineOptions = document.getElementById('pipeline-options');
+        const toxicCheckbox = document.getElementById('toxic-checkbox');
+        const smokingCheckbox = document.getElementById('smoking-checkbox');
+        const smokingLabel = document.getElementById('smoking-label');
+        const startAnalysisBtn = document.getElementById('start-analysis-btn');
+        
+        let selectedFile = null;
+        
+        // Show pipeline options after file selection
+        function showPipelineOptions(file) {
+            selectedFile = file;
+            uploadZone.style.display = 'none';
+            pipelineOptions.style.display = 'block';
+        }
+        
+        // Update smoking label styling
+        smokingCheckbox.addEventListener('change', () => {
+            if (smokingCheckbox.checked) {
+                smokingLabel.style.borderColor = 'var(--zatca-gold)';
+                smokingLabel.style.background = 'var(--bg-elevated)';
+            } else {
+                smokingLabel.style.borderColor = 'var(--border-light)';
+                smokingLabel.style.background = 'var(--bg-input)';
+            }
+        });
+        
+        // Start analysis button
+        startAnalysisBtn.addEventListener('click', () => {
+            if (selectedFile) {
+                handleFile(selectedFile);
+            }
+        });
+        
+        // Handle File Upload
+        async function handleFile(file) {
+            // Validate file type
+            const validTypes = ['video/mp4', 'video/avi', 'video/quicktime', 'video/x-matroska', 'video/webm'];
+            if (!validTypes.some(type => file.type.includes(type.split('/')[1]))) {
+                alert('نوع الملف غير مدعوم. يرجى رفع ملف فيديو.');
+                return;
+            }
+            
+            // Show progress
+            uploadZone.classList.add('processing');
+            progressSection.classList.add('active');
+            resultsSection.classList.remove('active');
+            
+            // Upload file with pipeline options
+            const formData = new FormData();
+            formData.append('video', file);
+            formData.append('toxic', toxicCheckbox.checked);
+            formData.append('smoking', smokingCheckbox.checked);
+            
+            try {
+                updateProgress(5, 'جاري رفع الملف...');
+                
+                const response = await fetch('/api/analyze/', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Poll for status
+                pollStatus(data.task_id);
+                
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                resetUpload();
+            }
+        }
+        
+        // Poll Status
+        async function pollStatus(taskId) {
+            try {
+                const response = await fetch(`/api/status/${taskId}/`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Calculate combined progress
+                let progress = data.progress || 0;
+                let message = data.message || 'جاري التحليل...';
+                
+                if (data.pipelines) {
+                    let total = 0, count = 0;
+                    if (data.pipelines.toxic && data.pipelines.toxic.enabled) {
+                        total += data.pipelines.toxic.progress || 0;
+                        count++;
+                        if (data.pipelines.toxic.status === 'processing') {
+                            message = '🗣️ جاري تحليل الشتائم...';
+                        }
+                    }
+                    if (data.pipelines.smoking && data.pipelines.smoking.enabled) {
+                        total += data.pipelines.smoking.progress || 0;
+                        count++;
+                        if (data.pipelines.smoking.status === 'processing') {
+                            message = '🚬 جاري كشف التدخين...';
+                        }
+                    }
+                    if (count > 0) progress = Math.round(total / count);
+                }
+                
+                updateProgress(progress, message);
+                
+                if (data.status === 'completed' || data.status === 'partial_error') {
+                    // Check which pipelines were enabled
+                    const smokingEnabled = data.pipelines && data.pipelines.smoking && data.pipelines.smoking.enabled;
+                    const toxicEnabled = data.pipelines && data.pipelines.toxic && data.pipelines.toxic.enabled;
+                    
+                    // Check if EACH enabled pipeline is actually done
+                    const smokingDone = !smokingEnabled || data.pipelines.smoking.status === 'completed' || data.pipelines.smoking.status === 'error';
+                    const toxicDone = !toxicEnabled || data.pipelines.toxic.status === 'completed' || data.pipelines.toxic.status === 'error';
+                    
+                    // WAIT for ALL enabled pipelines to complete before redirecting
+                    if (!smokingDone || !toxicDone) {
+                        // One or more pipelines still running - keep polling
+                        let waitMsg = 'جاري التحليل...';
+                        if (smokingEnabled && !smokingDone) waitMsg = '🚬 جاري كشف التدخين...';
+                        if (toxicEnabled && !toxicDone) waitMsg = '🗣️ جاري تحليل الشتائم (Whisper)...';
+                        updateProgress(data.progress, waitMsg);
+                        setTimeout(() => pollStatus(taskId), 2000);
+                        return;
+                    }
+                    
+                    // ALL pipelines done - now redirect
+                    // If both enabled, show a choice or redirect to one with links to other
+                    if (smokingEnabled && toxicEnabled) {
+                        // Both enabled - redirect to toxic (more important) with link to smoking
+                        window.location.href = `/toxic/${taskId}/`;
+                    } else if (smokingEnabled) {
+                        window.location.href = `/smoking/${taskId}/`;
+                    } else if (toxicEnabled) {
+                        window.location.href = `/toxic/${taskId}/`;
+                    } else {
+                        resetUpload();
+                    }
+                    return;
+                } else if (data.status === 'error') {
+                    throw new Error(data.message);
+                } else {
+                    setTimeout(() => pollStatus(taskId), 1500);
+                }
+                
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                resetUpload();
+            }
+        }
+        
+        // Show smoking results link
+        function showSmokingResultsLink(taskId, smokingResults) {
+            if (smokingResults && smokingResults.smoking_events_count > 0) {
+                const link = document.createElement('div');
+                link.style.cssText = 'text-align: center; margin: 20px 0; padding: 16px; background: var(--bg-elevated); border-radius: 12px; border: 1px solid var(--zatca-gold);';
+                link.innerHTML = `
+                    <p style="margin-bottom: 12px;">🚬 تم اكتشاف <strong style="color: var(--zatca-gold);">${smokingResults.smoking_events_count}</strong> حالة تدخين</p>
+                    <a href="/smoking/${taskId}/" style="display: inline-block; padding: 10px 24px; background: var(--zatca-gold); color: var(--bg-primary); border-radius: 8px; text-decoration: none; font-weight: 600;">
+                        عرض نتائج التدخين →
+                    </a>
+                `;
+                resultsSection.insertBefore(link, resultsSection.querySelector('.results-body'));
+            }
+        }
+        
+        // Update Progress
+        function updateProgress(percent, message) {
+            progressFill.style.width = percent + '%';
+            progressPercent.textContent = percent + '%';
+            progressMessage.textContent = message;
+        }
+        
+        // Reset Upload
+        function resetUpload() {
+            uploadZone.classList.remove('processing');
+            uploadZone.style.display = 'block';
+            pipelineOptions.style.display = 'none';
+            progressSection.classList.remove('active');
+            progressFill.style.width = '0%';
+            fileInput.value = '';
+            selectedFile = null;
+        }
+        
+        // Display Results
+        function displayResults(results) {
+            resultsSection.classList.add('active');
+            totalSegments.textContent = results.total_segments;
+            offensiveCount.textContent = results.offensive_count;
+            
+            resultsBody.innerHTML = '';
+            
+            if (results.results.length === 0) {
+                resultsBody.innerHTML = `
+                    <div class="no-results">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <h3>لا يوجد محتوى</h3>
+                        <p>لم يتم العثور على كلام في الفيديو</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            results.results.forEach((segment, index) => {
+                const isOffensive = segment.label === 'OFFENSIVE';
+                
+                const confidenceClass = segment.confidence >= 0.85 ? 'high' : 
+                                       segment.confidence >= 0.65 ? 'medium' : 'low';
+                
+                const card = document.createElement('div');
+                card.className = `segment-card ${isOffensive ? 'offensive' : 'clean'}`;
+                card.style.animationDelay = `${index * 0.05}s`;
+                
+                // Get text (handle both old and new format)
+                const segmentText = segment.raw_text || segment.text || '';
+                const matchedWords = segment.matched_words || segment.toxic_words || [];
+                
+                // تحديد الكلمات النابية في النص
+                let highlightedText = segmentText;
+                if (matchedWords && matchedWords.length > 0) {
+                    matchedWords.forEach(word => {
+                        try {
+                            // Clean regex special chars from word
+                            const cleanWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            const regex = new RegExp(cleanWord, 'gi');
+                            highlightedText = highlightedText.replace(regex, `<mark class="highlight-toxic">${word}</mark>`);
+                        } catch(e) {}
+                    });
+                }
+                
+                card.innerHTML = `
+                    <div class="segment-header">
+                        <div class="segment-time">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            ⏱️ ${segment.start}
+                        </div>
+                        <div class="segment-badges">
+                            ${isOffensive ? '<span class="badge badge-offensive">⚠️ إساءة</span>' : '<span class="badge badge-clean">✓ سليم</span>'}
+                        </div>
+                    </div>
+                    <div class="segment-text">${highlightedText || 'لا يوجد نص'}</div>
+                `;
+                
+                resultsBody.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+

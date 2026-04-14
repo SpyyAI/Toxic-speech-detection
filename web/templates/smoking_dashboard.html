@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف التدخين - AI Video Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --zatca-primary: #00B4D8;
+            --zatca-gold: #00D9A5;
+            --bg-primary: #0A0E14;
+            --bg-secondary: #111820;
+            --bg-card: #161D27;
+            --bg-elevated: #1C2530;
+            --bg-input: #0D1117;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8B949E;
+            --text-muted: #6E7681;
+            --border-color: #21262D;
+            --border-light: #30363D;
+            --danger: #F85149;
+            --danger-bg: rgba(248, 81, 73, 0.15);
+            --warning: #D29922;
+            --warning-bg: rgba(210, 153, 34, 0.15);
+            --success: #3FB950;
+            --success-bg: rgba(63, 185, 80, 0.15);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .navbar-nav { display: flex; gap: 8px; list-style: none; }
+        
+        .nav-link {
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover { background: var(--bg-elevated); color: var(--text-primary); }
+        .nav-link.active { background: var(--warning); color: var(--bg-primary); }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .page-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .page-subtitle { color: var(--text-secondary); }
+        
+        .header-actions { display: flex; gap: 1rem; }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, #00D9A5, #00B4D8); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0, 180, 216, 0.3); }
+        .btn-secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: var(--bg-card); border-color: var(--zatca-primary); }
+        .btn-warning { background: var(--warning); color: var(--bg-primary); }
+        
+        /* Summary Cards */
+        .summary-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            opacity: 0.1;
+            transform: translate(30%, -30%);
+        }
+        
+        .summary-card.warning::before { background: var(--warning); }
+        .summary-card.danger::before { background: var(--danger); }
+        .summary-card.success::before { background: var(--success); }
+        .summary-card.info::before { background: var(--zatca-primary); }
+        
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .summary-value.warning { color: var(--warning); }
+        .summary-value.danger { color: var(--danger); }
+        .summary-value.success { color: var(--success); }
+        
+        .summary-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Incident Cards */
+        .incidents-section {
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .incident-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .incident-card:hover {
+            border-color: var(--warning);
+            box-shadow: 0 8px 30px rgba(210, 153, 34, 0.15);
+            transform: translateY(-4px);
+        }
+        
+        .incident-header {
+            background: var(--warning-bg);
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .incident-number {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .incident-badge {
+            background: var(--warning);
+            color: var(--bg-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .incident-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .incident-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        .severity-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .severity-high { background: var(--danger); color: white; }
+        .severity-medium { background: var(--warning); color: var(--bg-primary); }
+        .severity-low { background: var(--success); color: white; }
+        
+        .incident-body {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .incident-body {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Screenshot/Thumbnail */
+        .incident-thumbnail {
+            width: 280px;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .incident-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .incident-thumbnail .placeholder {
+            text-align: center;
+            color: var(--text-muted);
+        }
+        
+        .incident-thumbnail .placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .thumbnail-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 1rem;
+            color: white;
+        }
+        
+        .thumbnail-time {
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* Incident Details */
+        .incident-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        
+        .detail-item {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-value.mono {
+            font-family: monospace;
+            background: var(--bg-input);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        /* Confidence Meter */
+        .confidence-meter {
+            margin-top: 0.5rem;
+        }
+        
+        .confidence-bar {
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .confidence-fill.high { background: linear-gradient(90deg, var(--danger), #ff6b6b); }
+        .confidence-fill.medium { background: linear-gradient(90deg, var(--warning), #ffc107); }
+        .confidence-fill.low { background: linear-gradient(90deg, var(--success), #69db7c); }
+        
+        /* Timeline */
+        .timeline-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-bar-container {
+            background: var(--bg-input);
+            border-radius: 8px;
+            height: 40px;
+            position: relative;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(135deg, var(--warning), var(--danger));
+            border-radius: 4px;
+            min-width: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        
+        .timeline-marker:hover {
+            transform: scaleY(1.2);
+            z-index: 10;
+        }
+        
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-family: monospace;
+        }
+        
+        /* No Results */
+        .no-results {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        
+        .no-results-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--success);
+        }
+        
+        .no-results p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Video Info Bar */
+        .video-info-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .video-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .video-info-item strong {
+            color: var(--text-primary);
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-content { flex-direction: column; height: auto; padding: 1rem 0; gap: 1rem; }
+            .container { padding: 1rem; }
+            .page-header { flex-direction: column; }
+            .incident-thumbnail { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">
+                <span style="font-size: 1.5rem;">🎬</span>
+                <span>AI Video Intelligence</span>
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">🏠 الرئيسية</a></li>
+                <li><a href="/toxic/{{ video_id }}/" class="nav-link">🗣️ كشف الشتائم</a></li>
+                <li><a href="/smoking/{{ video_id }}/" class="nav-link active">🚬 كشف التدخين</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% if results %}
+        
+        <!-- Navigation Banner -->
+        <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-elevated); border-radius: 12px; border: 1px solid var(--zatca-primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <span style="color: var(--text-secondary);">🎬 تحليل الفيديو: <strong style="color: var(--text-primary);">{{ video_id }}</strong></span>
+            <a href="/toxic/{{ video_id }}/" class="btn btn-secondary" style="background: var(--zatca-primary); color: white; border: none;">
+                🗣️ عرض نتائج الشتائم ←
+            </a>
+        </div>
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🚬 تقرير كشف التدخين</h1>
+                <p class="page-subtitle">تحليل الفيديو بالذكاء الاصطناعي لاكتشاف حالات التدخين</p>
+            </div>
+            <div class="header-actions">
+                <a href="/" class="btn btn-primary">📤 تحليل فيديو جديد</a>
+            </div>
+        </div>
+        
+        <!-- Video Info -->
+        <div class="video-info-bar">
+            <div class="video-info-item">
+                <span>📹</span>
+                <strong>{{ results.video }}</strong>
+            </div>
+            <div class="video-info-item">
+                <span>⏱️</span>
+                مدة الفيديو: <strong>{{ results.video_duration_seconds|floatformat:1 }} ثانية</strong>
+            </div>
+            <div class="video-info-item">
+                <span>🖼️</span>
+                الدقة: <strong>{{ results.video_resolution }}</strong>
+            </div>
+            <div class="video-info-item">
+                <span>📊</span>
+                الإطارات المحللة: <strong>{{ results.total_frames_analyzed }}</strong>
+            </div>
+        </div>
+        
+        <!-- Summary Cards -->
+        <div class="summary-section">
+            <div class="summary-card {% if results.smoking_events_count > 0 %}danger{% else %}success{% endif %}">
+                <div class="summary-icon">🚬</div>
+                <div class="summary-value {% if results.smoking_events_count > 0 %}danger{% else %}success{% endif %}">
+                    {{ results.smoking_events_count }}
+                </div>
+                <div class="summary-label">حالات تدخين مكتشفة</div>
+            </div>
+            
+            <div class="summary-card warning">
+                <div class="summary-icon">⏱️</div>
+                <div class="summary-value warning">{{ results.total_smoking_duration_seconds|floatformat:1 }}ث</div>
+                <div class="summary-label">إجمالي مدة التدخين</div>
+            </div>
+            
+            <div class="summary-card info">
+                <div class="summary-icon">👤</div>
+                <div class="summary-value">{{ results.frames_with_persons }}</div>
+                <div class="summary-label">إطارات تحتوي أشخاص</div>
+            </div>
+            
+            <div class="summary-card info">
+                <div class="summary-icon">🎯</div>
+                <div class="summary-value">{{ results.sample_rate_fps }}</div>
+                <div class="summary-label">معدل التحليل (FPS)</div>
+            </div>
+            
+            <div class="summary-card {% if results.detection_config.smoking_model == 'yolov8_trained' %}success{% else %}warning{% endif %}">
+                <div class="summary-icon">🤖</div>
+                <div class="summary-value" style="font-size: 1rem;">
+                    {% if results.detection_config.smoking_model == 'yolov8_trained' or 'yolov8n_smoking' in results.detection_config.smoking_model|default:'' %}
+                    YOLOv8 Trained
+                    {% else %}
+                    Heuristic
+                    {% endif %}
+                </div>
+                <div class="summary-label">نموذج الكشف</div>
+            </div>
+        </div>
+        
+        {% if results.events %}
+        
+        <!-- Timeline -->
+        <div class="timeline-section">
+            <h3 class="section-title">📈 الجدول الزمني للاكتشافات</h3>
+            <div class="timeline-bar-container">
+                {% for event in results.events %}
+                <div class="timeline-marker" 
+                     style="left: {{ event.start_seconds|divisibleby:results.video_duration_seconds|default:0 }}%; width: {{ event.duration_seconds|divisibleby:results.video_duration_seconds|default:1 }}%;"
+                     title="حادثة #{{ event.event_id }}: {{ event.start }} - {{ event.end }}">
+                    {{ event.event_id }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="timeline-labels">
+                <span>00:00:00</span>
+                <span>{{ results.video_duration_seconds|floatformat:0 }} ثانية</span>
+            </div>
+        </div>
+        
+        <!-- Incidents Section -->
+        <div class="incidents-section">
+            <h3 class="section-title">🔍 تفاصيل الحوادث المكتشفة</h3>
+            
+            {% for event in results.events %}
+            <div class="incident-card">
+                <div class="incident-header">
+                    <div class="incident-number">
+                        <div class="incident-badge">{{ event.event_id }}</div>
+                        <div>
+                            <div class="incident-title">حادثة تدخين #{{ event.event_id }}</div>
+                            <div class="incident-subtitle">تم اكتشافها في الثانية {{ event.start_seconds|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                    <span class="severity-badge severity-{{ event.severity }}">
+                        {% if event.severity == 'high' %}خطورة عالية{% elif event.severity == 'medium' %}خطورة متوسطة{% else %}خطورة منخفضة{% endif %}
+                    </span>
+                </div>
+                
+                <div class="incident-body">
+                    <!-- Thumbnail -->
+                    <div class="incident-thumbnail">
+                        <img src="/outputs/smoking/thumbnails/{{ video_id }}/event_{{ event.event_id|stringformat:'03d' }}_{{ video_id }}.jpg" 
+                             alt="لقطة الحادثة #{{ event.event_id }}"
+                             onerror="this.classList.add('error'); this.parentElement.querySelector('.placeholder').style.display='flex';">
+                        <div class="placeholder" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: center; justify-content: center;">
+                            <div class="placeholder-icon">🚬</div>
+                            <div>لقطة الحادثة #{{ event.event_id }}</div>
+                        </div>
+                        <div class="thumbnail-overlay">
+                            <div class="thumbnail-time">⏱️ {{ event.start }}</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="incident-details">
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-label">وقت البداية</div>
+                                <div class="detail-value mono">🟢 {{ event.start }}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">وقت النهاية</div>
+                                <div class="detail-value mono">🔴 {{ event.end }}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">المدة</div>
+                                <div class="detail-value">
+                                    <span style="color: var(--warning); font-size: 1.3rem;">{{ event.duration_seconds|floatformat:1 }}</span> ثانية
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-label">عدد الإطارات</div>
+                                <div class="detail-value">
+                                    <span style="color: var(--zatca-primary);">{{ event.frame_count }}</span> إطار
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">عدد الأشخاص</div>
+                                <div class="detail-value">
+                                    <span style="color: var(--zatca-gold);">👤 {{ event.persons_detected|default:1 }}</span> شخص
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">نسبة الثقة</div>
+                                <div class="detail-value">
+                                    {% widthratio event.confidence 1 100 as confidence_pct %}
+                                    <span style="color: {% if event.confidence >= 0.7 %}var(--danger){% elif event.confidence >= 0.5 %}var(--warning){% else %}var(--zatca-primary){% endif %};">
+                                        {{ confidence_pct }}%
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Confidence Meter -->
+                        <div class="confidence-meter">
+                            <div class="detail-label">مؤشر الثقة</div>
+                            {% widthratio event.confidence 1 100 as confidence_pct %}
+                            <div class="confidence-bar">
+                                <div class="confidence-fill {% if event.confidence >= 0.7 %}high{% elif event.confidence >= 0.5 %}medium{% else %}low{% endif %}" 
+                                     style="width: {{ confidence_pct }}%;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detection Info -->
+                        {% if event.detections %}
+                        <div class="detection-info" style="margin-top: 1rem; padding: 1rem; background: var(--bg-input); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <div class="detail-label" style="margin-bottom: 0.75rem;">📍 معلومات الكشف التفصيلية</div>
+                            {% for det in event.detections %}
+                            <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-card); border-radius: 6px; border-right: 3px solid {% if det.is_smoking %}var(--danger){% else %}var(--success){% endif %};">
+                                <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                    <span style="color: var(--text-primary); font-weight: 600;">👤 شخص #{{ det.person_id|add:1 }}</span>
+                                    <span>📦 Person BBox: [{{ det.person_bbox.0 }}, {{ det.person_bbox.1 }}, {{ det.person_bbox.2 }}, {{ det.person_bbox.3 }}]</span>
+                                </div>
+                                <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem;">
+                                    <span style="color: var(--zatca-primary);">🔍 Method: {{ det.detection_method }}</span>
+                                    {% if det.smoking_region %}
+                                    <span style="color: var(--warning);">🚬 Cigarette Region: [{{ det.smoking_region.0 }}, {{ det.smoking_region.1 }}, {{ det.smoking_region.2 }}, {{ det.smoking_region.3 }}]</span>
+                                    {% endif %}
+                                    {% if det.hand_near_face %}
+                                    <span style="color: var(--danger);">✋ Hand Near Face: Yes</span>
+                                    {% endif %}
+                                    {% if det.cigarette_candidates %}
+                                    <span style="color: var(--warning);">🚬 Cigarette Candidates: {{ det.cigarette_candidates }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <!-- No Smoking Detected -->
+        <div class="no-results">
+            <div class="no-results-icon">✅</div>
+            <h3>لم يتم اكتشاف أي تدخين!</h3>
+            <p>تم تحليل {{ results.total_frames_analyzed }} إطار من الفيديو ولم يتم العثور على أي حالات تدخين</p>
+            <a href="/" class="btn btn-primary">📤 تحليل فيديو آخر</a>
+        </div>
+        {% endif %}
+        
+        {% elif still_processing %}
+        <!-- Still Processing -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🚬 جاري كشف التدخين...</h1>
+                <p class="page-subtitle">يتم تحليل الفيديو بالذكاء الاصطناعي</p>
+            </div>
+        </div>
+        
+        <div class="no-results" style="background: var(--bg-card);">
+            <div class="no-results-icon" style="animation: pulse 2s infinite;">⏳</div>
+            <h3 style="color: var(--warning);">جاري التحليل... {{ progress }}%</h3>
+            <p>{{ message }}</p>
+            <div style="width: 100%; max-width: 400px; margin: 20px auto; height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden;">
+                <div style="width: {{ progress }}%; height: 100%; background: linear-gradient(90deg, var(--warning), var(--zatca-gold)); transition: width 0.5s;"></div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">الصفحة ستتحدث تلقائياً عند اكتمال التحليل</p>
+        </div>
+        
+        <style>
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        </style>
+        
+        <script>
+            // Auto-refresh while processing
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
+        </script>
+        
+        {% else %}
+        <!-- No Video Selected -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🚬 كشف التدخين</h1>
+                <p class="page-subtitle">تحليل الفيديو بالذكاء الاصطناعي لاكتشاف حالات التدخين</p>
+            </div>
+        </div>
+        
+        <div class="no-results">
+            <div class="no-results-icon">📤</div>
+            <h3>لم يتم اختيار فيديو</h3>
+            <p>ارفع فيديو من الصفحة الرئيسية واختر "كشف التدخين" لبدء التحليل</p>
+            <a href="/" class="btn btn-primary">🏠 الصفحة الرئيسية</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // Calculate timeline marker positions dynamically
+        document.querySelectorAll('.timeline-marker').forEach(marker => {
+            const totalDuration = {{ results.video_duration_seconds|default:1 }};
+            // Markers are already positioned via inline styles
+        });
+    </script>
+</body>
+</html>

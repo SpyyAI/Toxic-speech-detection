@@ -1,0 +1,34 @@
+# Django Web Framework
+Django>=4.2,<5.0
+django-cors-headers>=4.3.0
+
+# Audio/Video Processing
+ffmpeg-python>=0.2.0
+
+# OpenAI Whisper (local)
+openai-whisper>=20231117
+
+# Voice Activity Detection (VAD)
+silero-vad>=4.0.0
+
+# Transformers & ML
+transformers>=4.36.0
+torch>=2.1.0
+torchaudio>=2.1.0
+accelerate>=0.25.0
+
+# Fuzzy Matching
+rapidfuzz>=3.5.0
+
+# Arabic NLP
+camel-tools>=1.5.0
+
+# API (Optional FastAPI)
+fastapi>=0.108.0
+uvicorn>=0.25.0
+python-multipart>=0.0.6
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+numpy>=1.24.0

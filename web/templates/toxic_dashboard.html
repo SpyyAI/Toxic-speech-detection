@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف الشتائم العربية - AI Video Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --zatca-primary: #00B4D8;
+            --zatca-primary-dark: #0077B6;
+            --zatca-primary-light: #00D9A5;
+            --zatca-gold: #00D9A5;
+            --bg-primary: #0A0E14;
+            --bg-secondary: #111820;
+            --bg-card: #161D27;
+            --bg-elevated: #1C2530;
+            --bg-input: #0D1117;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8B949E;
+            --text-muted: #6E7681;
+            --border-color: #21262D;
+            --border-light: #30363D;
+            --danger: #F85149;
+            --danger-bg: rgba(248, 81, 73, 0.1);
+            --warning: #D29922;
+            --success: #3FB950;
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .navbar-brand-icon {
+            font-size: 1.5rem;
+        }
+        
+        .navbar-nav {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+        
+        .nav-link.active {
+            background: var(--zatca-primary);
+            color: white;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .page-subtitle {
+            color: var(--text-secondary);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+        
+        .stat-value.danger { color: var(--danger); }
+        .stat-value.success { color: var(--success); }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .segment-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .segment-card:hover {
+            border-color: var(--border-light);
+        }
+        
+        .segment-card.offensive {
+            border-right: 4px solid var(--danger);
+            background: var(--danger-bg);
+        }
+        
+        .segment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .segment-time {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--bg-elevated);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-offensive {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .badge-clean {
+            background: var(--success);
+            color: white;
+        }
+        
+        .segment-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .highlight-toxic {
+            background: var(--danger);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        
+        .toxic-words {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .toxic-word {
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(248, 81, 73, 0.3);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00D9A5, #00B4D8);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .no-results svg {
+            width: 80px;
+            height: 80px;
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-content { flex-direction: column; height: auto; padding: 1rem 0; gap: 1rem; }
+            .container { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">
+                <span class="navbar-brand-icon">🎬</span>
+                <span>AI Video Intelligence</span>
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">🏠 الرئيسية</a></li>
+                <li><a href="/toxic/" class="nav-link active">🗣️ كشف الشتائم</a></li>
+                <li><a href="/smoking/" class="nav-link">🚬 كشف التدخين</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">🗣️ كشف الشتائم العربية</h1>
+            <p class="page-subtitle">تحليل الصوت لاكتشاف الألفاظ المسيئة</p>
+        </div>
+        
+        {% if results %}
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">إجمالي المقاطع</div>
+                <div class="stat-value">{{ results.total_segments }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">محتوى مسيء</div>
+                <div class="stat-value danger">{{ results.offensive_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">نموذج Whisper</div>
+                <div class="stat-value" style="font-size: 1.2rem;">{{ results.detection_config.whisper_model|default:"base" }}</div>
+            </div>
+        </div>
+        
+        <!-- Navigation to Smoking Results -->
+        {% if video_id %}
+        <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-elevated); border-radius: 12px; border: 1px solid var(--zatca-gold); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <span style="color: var(--text-secondary);">🎬 تحليل الفيديو: <strong style="color: var(--text-primary);">{{ video_id }}</strong></span>
+            <a href="/smoking/{{ video_id }}/" class="btn btn-secondary" style="background: var(--zatca-gold); color: var(--bg-primary); border: none;">
+                🚬 عرض نتائج التدخين ←
+            </a>
+        </div>
+        {% endif %}
+        
+        <!-- Results -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🔍 نتائج السب والشتم</h3>
+            </div>
+            <div class="card-body">
+                {% if results.results %}
+                    {% for segment in results.results %}
+                    <div class="segment-card {% if segment.label == 'OFFENSIVE' %}offensive{% endif %}">
+                        <div class="segment-header">
+                            <span class="segment-time">⏱️ {{ segment.start }}</span>
+                            <span class="badge {% if segment.label == 'OFFENSIVE' %}badge-offensive{% else %}badge-clean{% endif %}">
+                                {% if segment.label == 'OFFENSIVE' %}⚠️ إساءة{% else %}✓ سليم{% endif %}
+                            </span>
+                        </div>
+                        <div class="segment-text" id="segment-text-{{ forloop.counter }}">{{ segment.text|default:segment.raw_text }}</div>
+                        {% if segment.matched_words or segment.toxic_words %}
+                        <div class="toxic-words">
+                            {% for word in segment.matched_words %}
+                            <span class="toxic-word" data-segment="{{ forloop.parentloop.counter }}" data-word="{{ word }}">{{ word }}</span>
+                            {% empty %}
+                            {% for word in segment.toxic_words %}
+                            <span class="toxic-word" data-segment="{{ forloop.parentloop.counter }}" data-word="{{ word }}">{{ word }}</span>
+                            {% endfor %}
+                            {% endfor %}
+                        </div>
+                        <script>
+                            // Highlight toxic words in the text
+                            (function() {
+                                const textEl = document.getElementById('segment-text-{{ forloop.counter }}');
+                                const words = [{% for word in segment.matched_words %}'{{ word }}',{% empty %}{% for word in segment.toxic_words %}'{{ word }}',{% endfor %}{% endfor %}];
+                                let html = textEl.innerHTML;
+                                words.forEach(word => {
+                                    const regex = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                                    html = html.replace(regex, '<span class="highlight-toxic">$1</span>');
+                                });
+                                textEl.innerHTML = html;
+                            })();
+                        </script>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="no-results">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">✅</div>
+                    <h3 style="color: var(--success);">لا يوجد محتوى مسيء</h3>
+                    <p>تم تحليل الفيديو ولم يتم اكتشاف أي شتائم</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- No Results -->
+        <div class="card">
+            <div class="card-body" style="text-align: center; padding: 4rem 2rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📤</div>
+                <h3 style="margin-bottom: 0.5rem;">لم يتم اختيار فيديو</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    ارفع فيديو من الصفحة الرئيسية لبدء التحليل
+                </p>
+                <a href="/" class="btn btn-primary">🏠 الصفحة الرئيسية</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+
